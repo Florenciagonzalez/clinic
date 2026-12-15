@@ -9,6 +9,7 @@ import java.util.List;
 public interface ITurnService {
     List<ResponseTurnDTO> getAllTurns();
     ResponseTurnDTO findById(Long id);
+    List<ResponseTurnDTO> findTurnsByDni(String dni);
     ResponseTurnDTO save(RequestTurnDTO t);
     void delete(Long id);
     void update(Long id, ResponseTurnDTO t);

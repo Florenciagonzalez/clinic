@@ -5,11 +5,12 @@ import com.clinic.turn.dto.ResponseTurnDTO;
 import com.clinic.turn.mapper.TurnMapper;
 import com.clinic.turn.model.Patient;
 import com.clinic.turn.model.Turn;
+import com.clinic.turn.repository.IPatientAPIClient;
 import com.clinic.turn.repository.ITurnRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -17,7 +18,8 @@ public class TurnService implements ITurnService{
     @Autowired
     private ITurnRepository repository;
     @Autowired
-    private RestTemplate apiPatients;
+    private IPatientAPIClient patientAPIClient;
+
 
     @Override
     public List<ResponseTurnDTO> getAllTurns() {
@@ -31,13 +33,25 @@ public class TurnService implements ITurnService{
     }
 
     @Override
+    public List<ResponseTurnDTO> findTurnsByDni(String dni) {
+        Patient p = patientAPIClient.findByDni(dni);
+        if (p == null) throw new RuntimeException("El paciente con el dni " + dni + " no fue encontrado en el sistema.");
+        List<Turn> turns = repository.findByPatientDni(dni);
+
+        if (turns.isEmpty()) throw new RuntimeException("El paciente con el dni " + dni + " no tiene turnos agendados.");
+
+        return turns.stream().map(TurnMapper::toDTO).toList();
+    }
+
+    @Override
     public ResponseTurnDTO save(RequestTurnDTO t) {
-        Patient p = apiPatients.getForObject("http://localhost:9001/api/patients/dni/"+ t.getDni(), Patient.class);
+        Patient p = patientAPIClient.findByDni(t.getDni());
         String fullName = p.getName() + " " + p.getSurname();
 
         Turn newTurn = Turn.builder()
                 .date(t.getDate())
                 .patientFullname(fullName)
+                .patientDni(t.getDni())
                 .treatment(t.getTreatment())
                 .build();
 
@@ -57,8 +71,9 @@ public class TurnService implements ITurnService{
     public void update(Long id, ResponseTurnDTO t) {
         Turn updated = Turn.builder()
                 .id(t.getId())
-                .patientFullname(t.getPatientFullname())
                 .date(t.getDate())
+                .patientFullname(t.getPatientFullname())
+                .patientDni(t.getPatientDni())
                 .treatment(t.getTreatment())
                 .build();
 

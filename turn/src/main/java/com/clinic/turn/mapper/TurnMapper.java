@@ -10,6 +10,7 @@ public class TurnMapper {
                 .id(t.getId())
                 .date(t.getDate())
                 .patientFullname(t.getPatientFullname())
+                .patientDni(t.getPatientDni())
                 .treatment(t.getTreatment())
                 .build();
     }

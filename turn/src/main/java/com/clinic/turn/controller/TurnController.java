@@ -31,4 +31,11 @@ public class TurnController {
     public ResponseEntity<ResponseTurnDTO> findById(@PathVariable Long id){
         return ResponseEntity.ok(service.findById(id));
     }
+
+    @GetMapping("/patient/{dni}")
+    public ResponseEntity<List<ResponseTurnDTO>> findTurnsByPatientDni(@PathVariable String dni){
+        List<ResponseTurnDTO> turns = service.findTurnsByDni(dni);
+        return ResponseEntity.ok(turns);
+    }
+
 }

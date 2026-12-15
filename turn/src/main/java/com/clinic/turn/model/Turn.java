@@ -20,6 +20,7 @@ public class Turn {
     private Long id;
     private LocalDate date;
     private String patientFullname;
+    private String patientDni;
     private String treatment;
 
 }

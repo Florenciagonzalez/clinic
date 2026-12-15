@@ -55,7 +55,7 @@ public class PatientService implements IPatientService{
         }
 
         Patient updated = Patient.builder()
-                .id(p.getId())
+                .id(id)
                 .name(p.getName())
                 .surname(p.getSurname())
                 .birthDate(p.getBirthDate())

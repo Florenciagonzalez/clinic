@@ -6,6 +6,7 @@
       <list>
         <option value="$PROJECT_DIR$/turn/pom.xml" />
         <option value="$PROJECT_DIR$/patient/pom.xml" />
+        <option value="$PROJECT_DIR$/eureka-sv/pom.xml" />
       </list>
     </option>
   </component>
