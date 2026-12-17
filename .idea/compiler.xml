@@ -12,7 +12,7 @@
         </processorPath>
         <module name="eureka-sv" />
       </profile>
-      <profile name="Annotation profile for patient" enabled="true">
+      <profile name="Annotation profile for turn" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />

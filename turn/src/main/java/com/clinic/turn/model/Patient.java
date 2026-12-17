@@ -11,7 +11,7 @@ import java.time.LocalDate;
 public class Patient {
     private Long id;
     private String name;
-    private String surname;
+    private String lastname;
     private LocalDate birthDate;
     private String dni;
     private String tel;

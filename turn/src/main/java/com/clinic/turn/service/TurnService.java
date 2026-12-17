@@ -3,14 +3,14 @@ package com.clinic.turn.service;
 import com.clinic.turn.dto.RequestTurnDTO;
 import com.clinic.turn.dto.ResponseTurnDTO;
 import com.clinic.turn.exception.BadRequestException;
-import com.clinic.turn.exception.PatientNotFoundException;
+import com.clinic.turn.exception.ServiceUnavailableException;
 import com.clinic.turn.exception.TurnNotFoundException;
 import com.clinic.turn.mapper.TurnMapper;
 import com.clinic.turn.model.Patient;
 import com.clinic.turn.model.Turn;
 import com.clinic.turn.repository.IPatientAPIClient;
 import com.clinic.turn.repository.ITurnRepository;
-import feign.FeignException;
+import feign.RetryableException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -42,8 +42,9 @@ public class TurnService implements ITurnService{
         Patient p;
         try {
             p = patientAPIClient.findByDni(dni);
-        } catch (FeignException.NotFound e) {
-            throw new PatientNotFoundException("El paciente con dni " + dni + " no está registrado.");
+        } catch (RetryableException e) {
+            throw new ServiceUnavailableException("El servicio de pacientes no se encuentra disponible");
+
         }
         List<Turn> turns = repository.findByPatientDni(dni);
 
@@ -55,11 +56,11 @@ public class TurnService implements ITurnService{
         Patient p;
         try {
             p = patientAPIClient.findByDni(t.getPatientDni());
-        } catch (FeignException.NotFound e){
-            throw new PatientNotFoundException("El paciente con dni " + t.getPatientDni() + " no está registrado.");
+        } catch (RetryableException e){
+            throw new ServiceUnavailableException("El servicio de pacientes no se encuentra disponible");
         }
 
-        String fullName = p.getName() + " " + p.getSurname();
+        String fullName = p.getName() + " " + p.getLastname();
 
         if (!t.getDate().isAfter(LocalDateTime.now())) throw new BadRequestException("El turno debe tener una fecha válida.");
 
