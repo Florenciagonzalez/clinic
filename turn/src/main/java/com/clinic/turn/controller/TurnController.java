@@ -3,7 +3,7 @@ package com.clinic.turn.controller;
 import com.clinic.turn.dto.RequestTurnDTO;
 import com.clinic.turn.dto.ResponseTurnDTO;
 import com.clinic.turn.service.ITurnService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,8 +13,11 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/turns")
 public class TurnController {
-    @Autowired
-    private ITurnService service;
+    private final ITurnService service;
+
+    public TurnController(ITurnService service) {
+        this.service = service;
+    }
 
     @GetMapping("")
     public ResponseEntity<List<ResponseTurnDTO>> getAll(){
@@ -22,7 +25,7 @@ public class TurnController {
     }
 
     @PostMapping("")
-    public ResponseEntity<ResponseTurnDTO> save(@RequestBody RequestTurnDTO t){
+    public ResponseEntity<ResponseTurnDTO> save(@Valid @RequestBody RequestTurnDTO t){
         ResponseTurnDTO newTurn = service.save(t);
         return ResponseEntity.created(URI.create("/api/turns/" + newTurn.getId())).body(newTurn);
     }
@@ -38,4 +41,14 @@ public class TurnController {
         return ResponseEntity.ok(turns);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> delete(@PathVariable Long id){
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ResponseTurnDTO> update(@PathVariable Long id, @Valid @RequestBody RequestTurnDTO t){
+        return ResponseEntity.ok(service.update(id, t));
+    }
 }

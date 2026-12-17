@@ -9,7 +9,7 @@ public class PatientMapper {
         return PatientDTO.builder()
                 .id(p.getId())
                 .name(p.getName())
-                .surname(p.getSurname())
+                .lastname(p.getLastname())
                 .birthDate(p.getBirthDate())
                 .dni(p.getDni())
                 .tel(p.getTel())

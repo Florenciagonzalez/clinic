@@ -12,6 +12,6 @@ public interface ITurnService {
     List<ResponseTurnDTO> findTurnsByDni(String dni);
     ResponseTurnDTO save(RequestTurnDTO t);
     void delete(Long id);
-    void update(Long id, ResponseTurnDTO t);
+    ResponseTurnDTO update(Long id, RequestTurnDTO t);
 
 }

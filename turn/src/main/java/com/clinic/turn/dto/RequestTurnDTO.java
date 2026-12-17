@@ -1,15 +1,19 @@
 package com.clinic.turn.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
-
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 public class RequestTurnDTO {
-    private LocalDate date;
+    @NotNull
+    private LocalDateTime date;
+    @NotBlank
     private String treatment;
-    private String dni;
+    @NotBlank
+    private String patientDni;
 }

@@ -1,5 +1,7 @@
 package com.clinic.patient.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -10,9 +12,14 @@ import java.time.LocalDate;
 @Builder
 public class PatientDTO {
     private Long id;
+    @NotBlank
     private String name;
-    private String surname;
+    @NotBlank
+    private String lastname;
+    @NotNull
     private LocalDate birthDate;
+    @NotBlank
     private String dni;
+    @NotBlank
     private String tel;
 }

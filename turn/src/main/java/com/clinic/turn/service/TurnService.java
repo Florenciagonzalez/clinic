@@ -2,24 +2,29 @@ package com.clinic.turn.service;
 
 import com.clinic.turn.dto.RequestTurnDTO;
 import com.clinic.turn.dto.ResponseTurnDTO;
+import com.clinic.turn.exception.BadRequestException;
+import com.clinic.turn.exception.PatientNotFoundException;
+import com.clinic.turn.exception.TurnNotFoundException;
 import com.clinic.turn.mapper.TurnMapper;
 import com.clinic.turn.model.Patient;
 import com.clinic.turn.model.Turn;
 import com.clinic.turn.repository.IPatientAPIClient;
 import com.clinic.turn.repository.ITurnRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import feign.FeignException;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class TurnService implements ITurnService{
-    @Autowired
-    private ITurnRepository repository;
-    @Autowired
-    private IPatientAPIClient patientAPIClient;
+    private final ITurnRepository repository;
+    private final IPatientAPIClient patientAPIClient;
 
+    public TurnService(ITurnRepository repository, IPatientAPIClient patientAPIClient) {
+        this.repository = repository;
+        this.patientAPIClient = patientAPIClient;
+    }
 
     @Override
     public List<ResponseTurnDTO> getAllTurns() {
@@ -28,55 +33,62 @@ public class TurnService implements ITurnService{
 
     @Override
     public ResponseTurnDTO findById(Long id) {
-        Turn t = repository.findById(id).orElseThrow(() -> new RuntimeException("El turno no pudo ser encontrado."));
+        Turn t = repository.findById(id).orElseThrow(() -> new TurnNotFoundException("El turno no pudo ser encontrado."));
         return TurnMapper.toDTO(t);
     }
 
     @Override
     public List<ResponseTurnDTO> findTurnsByDni(String dni) {
-        Patient p = patientAPIClient.findByDni(dni);
-        if (p == null) throw new RuntimeException("El paciente con el dni " + dni + " no fue encontrado en el sistema.");
+        Patient p;
+        try {
+            p = patientAPIClient.findByDni(dni);
+        } catch (FeignException.NotFound e) {
+            throw new PatientNotFoundException("El paciente con dni " + dni + " no está registrado.");
+        }
         List<Turn> turns = repository.findByPatientDni(dni);
-
-        if (turns.isEmpty()) throw new RuntimeException("El paciente con el dni " + dni + " no tiene turnos agendados.");
 
         return turns.stream().map(TurnMapper::toDTO).toList();
     }
 
     @Override
     public ResponseTurnDTO save(RequestTurnDTO t) {
-        Patient p = patientAPIClient.findByDni(t.getDni());
+        Patient p;
+        try {
+            p = patientAPIClient.findByDni(t.getPatientDni());
+        } catch (FeignException.NotFound e){
+            throw new PatientNotFoundException("El paciente con dni " + t.getPatientDni() + " no está registrado.");
+        }
+
         String fullName = p.getName() + " " + p.getSurname();
+
+        if (!t.getDate().isAfter(LocalDateTime.now())) throw new BadRequestException("El turno debe tener una fecha válida.");
 
         Turn newTurn = Turn.builder()
                 .date(t.getDate())
                 .patientFullname(fullName)
-                .patientDni(t.getDni())
+                .patientDni(t.getPatientDni())
                 .treatment(t.getTreatment())
                 .build();
 
-        repository.save(newTurn);
-        return TurnMapper.toDTO(newTurn);
+        return TurnMapper.toDTO(repository.save(newTurn));
     }
 
     @Override
     public void delete(Long id) {
         if (!repository.existsById(id)){
-            throw new RuntimeException("El turno no fue encontrado");
+            throw new TurnNotFoundException("El turno no fue encontrado");
         }
         repository.deleteById(id);
     }
 
     @Override
-    public void update(Long id, ResponseTurnDTO t) {
-        Turn updated = Turn.builder()
-                .id(t.getId())
-                .date(t.getDate())
-                .patientFullname(t.getPatientFullname())
-                .patientDni(t.getPatientDni())
-                .treatment(t.getTreatment())
-                .build();
+    public ResponseTurnDTO update(Long id, RequestTurnDTO t) {
+        Turn updated = repository.findById(id).orElseThrow(() -> new TurnNotFoundException("El turno con el ID " + id + " no fue encontrado."));
+        if (!t.getDate().isAfter(LocalDateTime.now())) throw new BadRequestException("Debe ingresar una fecha válida");
 
-        repository.save(updated);
+        updated.setDate(t.getDate());
+        updated.setTreatment(t.getTreatment());
+
+       return TurnMapper.toDTO(repository.save(updated));
     }
 }
